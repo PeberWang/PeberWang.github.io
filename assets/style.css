@@ -19,6 +19,9 @@ html.is-loading body { visibility: hidden; }
 
 * { box-sizing: border-box; }
 
+/* Text from the JSON keeps its line breaks ("\n"); later rules (nowrap labels) still win. */
+[data-k] { white-space: pre-line; }
+
 html { -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }

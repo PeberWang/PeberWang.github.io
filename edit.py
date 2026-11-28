@@ -273,7 +273,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(200, {"ok": True, "backup": str(bak.relative_to(ROOT))})
                 if path == "/api/set":
                     bak = set_field(lang, req.get("path"), req.get("value"), req.get("old"))
-                    return self.send(200, {"ok": True, "backup": str(bak.relative_to(ROOT))})
+                    # Read the field back from the file, so the page shows what was stored.
+                    stored = lookup(read_json(content_path(lang)), req["path"])
+                    return self.send(200, {"ok": True, "backup": str(bak.relative_to(ROOT)), "value": stored})
                 if path == "/api/restore":
                     restore_json(lang)
                     return self.send(200, {"ok": True, "data": read_json(content_path(lang))})
@@ -532,7 +534,7 @@ INPLACE_JS = r"""(function () {
     ".cms-fab { position: fixed; right: 14px; bottom: 14px; z-index: 1000; background: #fbf7ec; color: #5c4b22;",
     "  font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; padding: 5px 10px; }",
     "html.cms-on .cms-fab { display: none; }",
-    "html.cms-on [data-cms] { cursor: text; border-radius: 2px; transition: outline-color .12s; outline: 1px dashed transparent; outline-offset: 2px; }",
+    "html.cms-on [data-cms] { white-space: pre-wrap; cursor: text; border-radius: 2px; transition: outline-color .12s; outline: 1px dashed transparent; outline-offset: 2px; }",
     "html.cms-on [data-cms]:hover { outline-color: rgba(31, 78, 121, .45); }",
     "html.cms-on [data-cms]:focus { outline: 2px solid #1f4e79; background: rgba(31, 78, 121, .05); }",
     "html.cms-on [data-cms].cms-dirty { background: rgba(214, 140, 0, .13); }",
@@ -557,8 +559,49 @@ INPLACE_JS = r"""(function () {
       return !el.closest("#lang-toggle") && !el.closest(".cms-bar");
     });
   }
-  function clean(s) { return s.replace(/ /g, " ").replace(/\s*\n\s*/g, " ").trim(); }
+  // Line breaks are kept as "\n"; only the spaces at the ends of each line and blank lines at
+  // the start or end are dropped.
+  function clean(s) {
+    return s.replace(/\r\n?/g, "\n").replace(/ /g, " ").split("\n")
+      .map(function (line) { return line.replace(/^[ \t]+|[ \t]+$/g, ""); })
+      .join("\n").replace(/^\n+|\n+$/g, "");
+  }
+  // The slot's text with breaks as "\n", whether the browser typed them as "\n", <br> or <div>.
+  function textOf(el) {
+    var out = "";
+    (function walk(node) {
+      Array.prototype.forEach.call(node.childNodes, function (n) {
+        if (n.nodeType === 3) { out += n.data; return; }
+        if (n.nodeName === "BR") { out += "\n"; return; }
+        var block = /^(DIV|P|LI)$/.test(n.nodeName);
+        if (block && out && out.slice(-1) !== "\n") { out += "\n"; }
+        walk(n);
+      });
+    })(el);
+    return clean(out);
+  }
   function count() { return Object.keys(pending).length; }
+
+  // Put plain text (line breaks as "\n") at the caret. A "\n" at the very end shows no new line,
+  // so one more is added there; clean() drops it again on save.
+  function insertPlain(el, text) {
+    var sel = window.getSelection();
+    if (!sel.rangeCount) { return; }
+    var range = sel.getRangeAt(0);
+    range.deleteContents();
+    var tail = document.createRange();
+    tail.selectNodeContents(el);
+    tail.setStart(range.endContainer, range.endOffset);
+    var pad = tail.toString() === "" && text.slice(-1) === "\n";
+    var node = document.createTextNode(pad ? text + "\n" : text);
+    range.insertNode(node);
+    range.setStart(node, text.length);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    el.normalize();
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
 
   function say(text, kind) {
     if (!msg) { return; }
@@ -578,7 +621,7 @@ INPLACE_JS = r"""(function () {
     bar.className = "cms-bar";
     bar.setAttribute("role", "status");
     var hint = document.createElement("span");
-    hint.innerHTML = "<b>编辑模式</b> · 点文字直接改 · ⌘S 保存 · Esc 退出";
+    hint.innerHTML = "<b>编辑模式</b> · 点文字直接改 · 回车换行 · ⌘S 或点别处保存 · Esc 退出";
     langLabel = document.createElement("span");
     switchBtn = document.createElement("button");
     switchBtn.type = "button";
@@ -655,7 +698,7 @@ INPLACE_JS = r"""(function () {
   function commit(el, focused) {
     var c = el._cms;
     if (!c) { return queue; }
-    var value = clean(el.textContent);
+    var value = textOf(el);
     var key = c.lang + "|" + c.path;
     var saved = get(hp.get(c.lang), c.path);
     if (!focused && el.textContent !== value) { el.textContent = value; }
@@ -692,9 +735,13 @@ INPLACE_JS = r"""(function () {
           if (!item) { return; }
           return post("/api/set", { lang: item.lang, path: item.path, value: item.value, old: item.old })
             .then(function (j) {
-              put(hp.get(item.lang), item.path, item.value);
+              // Show what the file now holds, not what was typed.
+              var stored = typeof j.value === "string" ? j.value : item.value;
+              put(hp.get(item.lang), item.path, stored);
               if (pending[key] === item) { delete pending[key]; }
               item.el.classList.remove("cms-dirty", "cms-error");
+              if (item.el !== document.activeElement && item.lang === hp.lang()) { item.el.textContent = stored; }
+              item.value = stored;
               mirror(item);
               say("已保存 " + NAME[item.lang] + " · " + item.path + "（旧版在 " + j.backup + "）", "ok");
             });
@@ -746,10 +793,10 @@ INPLACE_JS = r"""(function () {
     say("未保存 · 点别处或 ⌘S 保存", "dirty");
   });
   document.addEventListener("paste", function (e) {
-    if (!on || !e.target.closest || !e.target.closest("[data-cms]")) { return; }
+    var slot = on && e.target.closest && e.target.closest("[data-cms]");
+    if (!slot) { return; }
     e.preventDefault();
-    var text = clean((e.clipboardData || window.clipboardData).getData("text/plain") || "");
-    document.execCommand("insertText", false, text);
+    insertPlain(slot, clean((e.clipboardData || window.clipboardData).getData("text/plain") || ""));
   });
   document.addEventListener("keydown", function (e) {
     if (!on) { return; }
@@ -761,10 +808,11 @@ INPLACE_JS = r"""(function () {
     } else if (e.key === "Escape") {
       e.preventDefault();
       exit();
-    } else if (e.key === "Enter" && inSlot) {
-      // Fields are single paragraphs: Enter finishes the field instead of adding a line.
+    } else if (e.key === "Enter" && inSlot && !e.isComposing) {
       e.preventDefault();
-      a.blur();
+      if (e.metaKey || e.ctrlKey) { a.blur(); return; }
+      // A line break inside the same field, never a new paragraph or a new slot.
+      insertPlain(a, "\n");
     }
   });
   // Links on the page would navigate away mid-edit.
@@ -789,7 +837,7 @@ INPLACE_JS = r"""(function () {
   }, true);
   window.addEventListener("beforeunload", function (e) {
     var a = document.activeElement;
-    var typing = a && a._cms && clean(a.textContent) !== get(hp.get(a._cms.lang), a._cms.path);
+    var typing = a && a._cms && textOf(a) !== get(hp.get(a._cms.lang), a._cms.path);
     if (on && (count() || typing)) { e.preventDefault(); e.returnValue = ""; }
   });
 

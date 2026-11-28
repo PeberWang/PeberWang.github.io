@@ -15,8 +15,8 @@
   "hero": {
     "name": "Mingpei Wang",
     "alt_name": "",
-    "tagline": "Political economy of regulation, and the engineering that makes research repeatable.",
-    "affiliation": "Master's student, Harris School of Public Policy, University of Chicago.\nBA in PPE, Nankai University.\nResearch Assistant, Center for Health and the Social Sciences (CHeSS).",
+    "tagline": "Political economy of organization, governance, and regulation, and the engineering that facilitates AI-native personal workflow.",
+    "affiliation": "Master's student, Harris School of Public Policy, University of Chicago.\nBA in Economics and Politics & administration, Nankai University.\nResearch Assistant, Center for Health and the Social Sciences (CHeSS).",
     "link_email": "Email",
     "link_github": "GitHub",
     "link_cv": "CV",
@@ -25,7 +25,7 @@
   },
   "about": {
     "portrait_alt": "Mingpei Wang on the Bund, Shanghai",
-    "now": "Now: first year at Harris; building Triad and Cortex.",
+    "now": "",
     "paragraphs": [
       "I study how authoritarian states regulate. My work looks inside local regulatory agencies in China: how their internal incentives shape enforcement, how informal enforcers and citizen reporting fit into the system, and how documents moving down the bureaucracy carry pressure from above. Fieldwork so far includes 71 semi-structured interviews in Shenzhen's market regulation and housing bureaus.",
       "I also build my own tools, on top of OpenClaw, the personal AI platform I use every day. Building them shows me where research time actually goes, in reading intake, transcription and coding, and in keeping track of what was decided and why. Once a step is written down as a tool, it can be checked and run again."
