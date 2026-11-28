@@ -36,8 +36,8 @@
     "items": [
       {
         "title": "Age and policy innovation",
-        "question": "I ask why local officials in China continue to launch policy innovations as retirement, and with it a transition of leadership, draws near, and which of the competing explanations for this pattern holds up.",
-        "method": "I begin with a formal model and then build a dataset designed to test its comparative statics, drawing as well on interviews with market regulation and housing bureaus."
+        "question": "I ask why local officials in China continue to launch policy innovations as retirement draws near, and which of the competing explanations for this pattern holds up.",
+        "method": "I begin with a formal model and then build a dataset designed to test its comparative statics, drawing as well on interviews with local officials."
       },
       {
         "title": "Textual hierarchy and coercion from above",
@@ -46,8 +46,8 @@
       },
       {
         "title": "Informal enforcers and reporting systems",
-        "question": "I study what changes about enforcement when law enforcement agencies come to rely on people outside the bureaucracy to detect and report violations.",
-        "method": "The project combines field interviews with econometric analysis."
+        "question": "I study what changes about enforcement when law enforcement agencies come to respond to people outside the bureaucracy who detect and report violations.",
+        "method": "The project combines field interviews with game-theoretic analysis."
       }
     ]
   },
