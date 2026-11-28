@@ -36,24 +36,24 @@
     "items": [
       {
         "title": "年龄与政策创新",
-        "question": "临近退休的地方官员为什么仍在发起政策创新，几种相互竞争的解释里哪一种成立。",
-        "method": "先做形式模型，再按模型的可检验含义构造数据集，配以市场监管局与住建局的访谈。"
+        "question": "我想弄清楚：中国地方官员临近退休、即将交班时，为什么还在推政策创新；几种相互竞争的解释里，哪一种站得住。",
+        "method": "先搭形式模型，再按模型的比较静态结论构建数据集来检验，同时结合在市场监管局和住建局做的访谈。"
       },
       {
         "title": "文本层级与上级强制",
-        "question": "上级的强制力怎样借由科层文件流向下传递，尤其在对外事务上？",
-        "method": "搭建政策文本语料，追踪文字与指令怎样在行政层级之间传递。"
+        "question": "这项研究看上级的强制力怎样附着在科层文件上，沿着央地层级一路往下传，重点放在对外事务。",
+        "method": "我搭了一个政策文本语料库，追踪文字和指令在行政层级之间怎样一级级传递。"
       },
       {
         "title": "非正式执法者与举报制度",
-        "question": "国家把发现和举报违法的活交给体制外的人，执法会发生什么变化？",
-        "method": "田野访谈结合计量分析。"
+        "question": "执法机关把发现、举报违法的活交给体制外的人之后，执法本身会起什么变化，是我关心的问题。",
+        "method": "研究结合田野访谈与计量分析。"
       }
     ]
   },
   "projects": {
     "subtitle": "我在做的东西",
-    "intro": "一套为 AI 原生时代的生活与工作流而做的个人系统，分四块、有层次：Triad 是最外层的界面，记忆内核在最底层，案头和日规划是记忆内核落到具体项目、具体日子上的两个库。",
+    "intro": "这五个项目合起来是一套个人系统，服务于 AI 原生的生活与工作方式，按层次搭建：Triad 在最外层，是我每天和这套系统打交道的界面；Cortex 在最底层，管记忆；Docket 和 DayPlan 是记忆落到具体项目、具体日子上的两个库；Tact 管回复路由，每条回复发出去之前，先定下它该以什么样子出现。",
     "umbrella": "五个项目的总入口与索引：2.5 范式仓库。",
     "umbrella_link": "https://github.com/PeberWang/two-point-five",
     "cards": [
@@ -61,34 +61,34 @@
         "name": "Triad",
         "local_name": "",
         "status": "界面 · 桌面端与移动端 · 开发中",
-        "detail": "人和 Personal AI 的日常接口，桌面和手机上都能用。 我自己维护的 OpenClaw 客户端，让同一组会话不只活在终端里，换台设备也接得上。"
+        "detail": "我每天和 Personal AI 打交道的界面，桌面端、手机端都能用，Personal AI 产生的信息流也经由它来管。它是我自己维护的 OpenClaw 客户端，同一组会话不必只在终端里打开，换一台设备也能接着用。"
       },
       {
         "name": "Tact",
         "local_name": "",
         "status": "OpenClaw 插件 · 已开源",
-        "detail": "回复发出之前，先由一个小模型判断该多长，只发一个版本。 personal AI 该像秘书回话，不该每次都交一份报告。插件按提问判断短、中、长，任何一步失败都原样放行。",
+        "detail": "回复发出之前，先由一个小模型判断该写多长，最后只发一个版本。出发点是：Personal AI 回话应当像秘书，而不是每次都交一份报告。插件根据提问本身在短、中、长之间选，任何一步出错，就把原文原样发出。",
         "link": "https://github.com/PeberWang/tact"
       },
       {
         "name": "Cortex",
         "local_name": "",
         "status": "记忆 · 开发中",
-        "detail": "最小化、有主动性、本地的 Personal AI 记忆系统。 垫在案头和日规划之下：两个库给它事实，它给两个库理解。",
+        "detail": "一个精简、主动、跑在本地的 Personal AI 记忆系统。它垫在 Docket 和 DayPlan 之下：两个库把事实交给它，它再把对这些事实的理解交回去。",
         "link": "https://github.com/PeberWang/cortex"
       },
       {
         "name": "Docket",
         "local_name": "",
         "status": "项目库 · 在用",
-        "detail": "衔接 Personal AI 与 Coding Agent 的媒介，放大一个人的生产力。 agent 提交格式化的请示件，我在一个面板里集中批阅，批示再作为指令回到 agent。",
+        "detail": "Personal AI 与编程 agent 之间的中间层，让一个人能办成更多事。agent 提交格式化的请示件，我在一个面板里集中批阅，批示再作为指令发回给 agent。",
         "link": "https://github.com/PeberWang/docket"
       },
       {
         "name": "DayPlan",
         "local_name": "",
         "status": "个人规划库 · 在用",
-        "detail": "个人 AI 时间管理工具。 逐日记下计划与完成情况，并附一本时间账，记清时间去了哪里。",
+        "detail": "和 Personal AI 一起做的时间管理。逐日记下计划和实际完成情况，另有一本时间账，记清时间都花在了哪里。",
         "link": "https://github.com/PeberWang/dayplan"
       }
     ]
