@@ -16,6 +16,7 @@ peberwang-homepage/
 │   ├── style.css       # 样式（系统字体，无外部资源）
 │   ├── main.js         # 读 JSON 填进骨架；语言开关；目录高亮
 │   └── img/portrait.jpg
+├── writing/          # 文章页（静态 HTML）
 ├── edit.py             # 本地文案编辑器（只在本机用，不必发布）
 ├── .nojekyll           # 告诉 GitHub Pages 跳过 Jekyll，原样发布
 ├── .gitignore          # 排除 .bak 与内部清单
@@ -41,6 +42,7 @@ peberwang-homepage/
 - 卡片中文名、CV「待补」、Writing 标签这几处标了 `data-optional`，在编辑器里清空就不显示
 - 首屏 Email 按钮和 Contact 里的邮箱共用 `contact.email`，改一处两处都变
 - 项目卡片可以带 `link`（GitHub 仓库地址）：有就把项目名做成新窗口打开的链接，没有就是纯文本。卡片按 `projects.cards` 数组顺序显示，`index.html` 里有几个卡片槽就显示几张，加卡片要同时加槽
+- Writing 条目有 `title`、`date`、`url`、`note`：`url` 是站内文章页（如 `writing/companionship.html`），有就把标题做成同窗口打开的链接，没有就是灰色纯文本。文章页本身是 `writing/` 下的静态 HTML，不走 JSON
 - 其他链接地址（首屏 GitHub、将来的 CV）、图标、版式不算文案，仍在 `index.html` 里
 
 ## 改文案：本地编辑器
@@ -135,5 +137,5 @@ gh repo create PeberWang/PeberWang.github.io --public --source=. --push
 1. **CV 链接**：首屏 CV 按钮现在是虚线占位（`index.html` 里有 `TODO(Mingpei)` 注释）。拿到 PDF 后放到 `cv/`，在 `index.html` 里给按钮加 `href`、去掉 `is-placeholder`，并在编辑器里清空「CV 按钮小字」
 2. **项目链接**：Tact、Docket、DayPlan 已链到公开仓库；Triad 没有仓库，Cortex 的仓库（context-kernel）是私有的，读者点进去会 404，都先不加
 3. **「现在」那一行**：照片下的那句是代拟的，待确认
-4. **Writing 第一篇**：标题、日期、链接
+4. **Writing**：第一篇已上，中文 `writing/companionship.html`（见 `CHANGES-writing.md`），英文 `writing/companionship-en.html`（见 `CHANGES-writing-en.md`）；日期待确认
 5. 其余措辞判断见 `OPENCLAW_HANDOFF.md`、`CHANGES-content.md`

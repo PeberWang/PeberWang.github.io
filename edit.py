@@ -31,7 +31,7 @@ CONTENT = ROOT / "content"
 LANGS = ("zh", "en")
 TOKEN = secrets.token_urlsafe(18)
 # Only these parts of the folder are served as the page; notes, backups and this script are not.
-STATIC_DIRS = ("assets",)
+STATIC_DIRS = ("assets", "writing")
 # Saves read, change and write whole files; one at a time.
 WRITE_LOCK = threading.Lock()
 
@@ -76,7 +76,7 @@ def write_json(lang, data):
 # their content is plain text. The static fill is English, matching the default language.
 HTML_PATH = ROOT / "index.html"
 TEXT_SLOT = re.compile(r'(<(\w+)\b[^>]*?\sdata-k="([^"]+)"[^>]*>)(.*?)(</\2>)', re.S)
-MARKED_TAG = re.compile(r'<\w+\b[^>]*\sdata-(?:k|ka|mailto|link|optional|other-lang)\b[^>]*>')
+MARKED_TAG = re.compile(r'<\w+\b[^>]*\sdata-(?:k|ka|mailto|link|href|optional|other-lang)\b[^>]*>')
 INLINE_BLOCK = re.compile(r'(<script type="application/json" id="content-(zh|en)">)(.*?)(</script>)', re.S)
 
 
@@ -115,6 +115,15 @@ def fill_tag(tag, data):
         tag = re.sub(r'\s(?:href|target|rel)="[^"]*"', "", tag)
         if url:
             tag = tag[:-1] + ' href="%s" target="_blank" rel="noopener noreferrer">' % html.escape(url, quote=True)
+    if get_attr(tag, "data-href"):
+        # The same for a page on this site (a Writing title), opened in the same window.
+        try:
+            url = lookup(data, get_attr(tag, "data-href"))
+        except (KeyError, IndexError):
+            url = ""
+        tag = re.sub(r'\shref="[^"]*"', "", tag)
+        if url:
+            tag = tag[:-1] + ' href="%s">' % html.escape(url, quote=True)
     if re.search(r"\sdata-other-lang\b", tag):
         tag = set_attr(tag, "lang", "zh-Hans")
     if re.search(r"\sdata-optional\b", tag):
@@ -230,7 +239,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.static(path)
 
     def static(self, path):
-        if path == "/":
+        if path in ("/", "/index.html"):
             # The page as published, plus the in-place editor (it stays off until ?edit=1).
             page = HTML_PATH.read_text(encoding="utf-8")
             hook = ('<script>window.HOMEPAGE_EDIT = {token: "%s"};</script>\n'
@@ -361,6 +370,7 @@ const LABELS = {
   paragraphs:"正文段落", items:"条目", question:"问题", method:"方法",
   subtitle:"副标题", intro:"开头一段", cards:"卡片", local_name:"名字旁的中文名（留空则不显示）",
   status:"小标题（类别 · 状态）", link:"仓库链接（名字点过去的地址）", summary:"定位", detail:"在做什么", note:"标签（留空则不显示）",
+  date:"日期（留空则不显示）", url:"文章页地址（如 writing/xxx.html；留空则标题不可点）",
   email_label:"邮箱标签", email:"邮箱地址（也用于首屏 Email 按钮）", github_label:"GitHub 标签",
   github_handle:"GitHub 显示名", copyright:"版权行"
 };
@@ -800,7 +810,8 @@ INPLACE_JS = r"""(function () {
     insertPlain(slot, clean((e.clipboardData || window.clipboardData).getData("text/plain") || ""));
   });
   document.addEventListener("keydown", function (e) {
-    if (!on) { return; }
+    // Keys pressed while a Chinese input method is composing (Enter picks the candidate) are its own.
+    if (!on || e.isComposing || e.keyCode === 229) { return; }
     var a = document.activeElement;
     var inSlot = a && a.hasAttribute && a.hasAttribute("data-cms");
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {

@@ -5,6 +5,7 @@
 //   data-mailto="a.b"     href="mailto:<value>"
 //   data-link="a.b"       on an <a>: optional URL, opened in a new window; without one the <a>
 //                         has no href and reads as plain text
+//   data-href="a.b"       the same for a page on this site, opened in the same window
 //   data-optional         hide the element when its value is empty
 //   data-other-lang       mark the element as being in the other language
 // index.html carries a copy of both files (the content-* blocks, kept in sync by edit.py), so
@@ -53,6 +54,10 @@
         el.removeAttribute("target");
         el.removeAttribute("rel");
       }
+    });
+    each("[data-href]", function (el) {
+      var v = get(c, el.getAttribute("data-href"));
+      if (v) { el.setAttribute("href", v); } else { el.removeAttribute("href"); }
     });
     each("[data-other-lang]", function (el) { el.setAttribute("lang", other); });
   }

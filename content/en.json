@@ -35,9 +35,9 @@
   "research": {
     "items": [
       {
-        "title": "Incentives inside regulators and enforcement outcomes",
-        "question": "How do evaluation and career incentives inside a regulatory bureau shape what gets enforced, and against whom?",
-        "method": "Game-theoretic models, checked against fieldwork interviews in Shenzhen."
+        "title": "Age and policy innovation",
+        "question": "Why do local officials in China keep launching policy innovation as retirement approaches, and which of the competing explanations holds?",
+        "method": "Formal model, then a dataset built to match its comparative statics; interviews with market regulation and housing bureaus."
       },
       {
         "title": "Textual Hierarchy",
@@ -98,8 +98,10 @@
   "writing": {
     "items": [
       {
-        "title": "（标题待补）",
-        "note": "English version pending"
+        "title": "Companionship Isn’t the Point of Personal AI",
+        "date": "2026-11-11",
+        "url": "writing/companionship-en.html",
+        "note": ""
       }
     ]
   },

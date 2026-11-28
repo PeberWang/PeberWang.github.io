@@ -176,13 +176,28 @@ h3 { margin: 0 0 0.35rem; font-size: 1.06rem; line-height: 1.4; }
 .writing { list-style: none; margin: 0; padding: 0; }
 .writing li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.8rem; padding: 0.4rem 0; }
 .writing .w-title { font-family: var(--serif); color: var(--fg); }
-.writing .is-placeholder .w-title { color: var(--muted); }
+/* Titles link to the article page when there is one; without a page they stay muted text. */
+.writing a.w-title[href] { color: var(--link); }
+.writing a.w-title[href]:hover { color: var(--link-hover); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.writing a.w-title:not([href]) { color: var(--muted); }
+.writing .w-date { font-size: 0.86rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .writing .w-note { font-size: 0.8rem; color: var(--muted); border: 1px dashed var(--line); border-radius: 2px; padding: 0 0.45rem; }
 
 /* Contact */
 .contact { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1.5rem; margin: 0; }
 .contact dt { color: var(--muted); }
 .contact dd { margin: 0; }
+
+/* Article pages (writing/*.html): one reading column under the same top bar. */
+.article { padding-top: 3.5rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--line); }
+.article-head { margin-bottom: 2rem; }
+.article h1 { margin: 0 0 0.5rem; font-size: 1.85rem; line-height: 1.35; }
+.article-date { margin: 0; font-size: 0.88rem; color: var(--muted); }
+.article h2 { margin: 2.2rem 0 1rem; font-size: 1.3rem; line-height: 1.3; }
+.article h3 { margin: 1.8rem 0 0.8rem; }
+.article p { margin: 0 0 1.15rem; text-align: justify; }
+.article blockquote { margin: 0 0 1.15rem; padding-left: 1rem; border-left: 2px solid var(--line); color: var(--muted); }
+.article .article-back { margin: 2.5rem 0 0; font-size: 0.92rem; text-align: left; }
 
 .footer { padding-top: 1.5rem; padding-bottom: 3rem; color: var(--muted); font-size: 0.82rem; }
 
@@ -201,6 +216,8 @@ h3 { margin: 0 0 0.35rem; font-size: 1.06rem; line-height: 1.4; }
   .topbar-inner { padding: 0 0.75rem 0 0.4rem; }
   .hero { padding-top: 2.25rem; }
   .hero h1 { font-size: 1.85rem; }
+  .article { padding-top: 2.25rem; }
+  .article h1 { font-size: 1.55rem; }
   .tagline { font-size: 1.04rem; }
   .research li { padding-left: 1.4rem; }
   .portrait { width: 112px; margin-left: 1rem; }
