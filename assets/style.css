@@ -143,6 +143,7 @@ h3 { margin: 0 0 0.35rem; font-size: 1.06rem; line-height: 1.4; }
 .portrait { float: right; width: 160px; margin: 0.3rem 0 0.8rem 1.5rem; }
 .portrait img { display: block; width: 100%; height: auto; max-width: 160px; max-height: 160px; }
 .portrait figcaption { margin-top: 0.4rem; font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
+.clear-float { clear: right; }
 /* Welcome line, still to be written: while empty it keeps one line's height, a plain gap. */
 .welcome { min-height: 1.75em; min-height: 1lh; }
 #about::after { content: ""; display: table; clear: both; }
