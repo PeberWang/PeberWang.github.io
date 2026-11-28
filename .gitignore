@@ -1,0 +1,5 @@
+# Editor backups and temp files
+content/*.bak
+content/*.tmp
+# Internal notes, not for the public repo
+OPENCLAW_HANDOFF.md

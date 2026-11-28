@@ -1,0 +1,204 @@
+/* Plain, offline-first styles. System fonts only. */
+:root {
+  --fg: #1a1a1a;
+  --text: #2e2e2e;
+  --muted: #6b6b6b;
+  --line: #d9d9d9;
+  --bg: #ffffff;
+  --link: #1f3f63;
+  --link-hover: #000000;
+  --max: 42rem;
+  --bar: 3rem;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial,
+          "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --serif: Georgia, "Times New Roman", "Songti SC", "STSong", serif;
+}
+
+/* The HTML holds the English text; a Chinese reader sees nothing until main.js swaps it. */
+html.is-loading body { visibility: hidden; }
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+html[data-lang="zh"] body { line-height: 1.9; }
+
+/* Links: no underline; set apart by a darker, cooler tone, darkening further on hover. */
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); }
+a:focus-visible, button:focus-visible { outline: 1px solid var(--fg); outline-offset: 2px; }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; color: var(--fg); text-align: left; }
+
+/* Justified running text. Hyphenation follows each element's lang attribute. */
+.section p, .tagline, .affil { text-align: justify; }
+.section .card-sub { text-align: left; }
+p:lang(en), p :lang(en) {
+  text-justify: inter-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 2 3;
+}
+p:lang(zh-Hans), p :lang(zh-Hans) {
+  text-justify: inter-ideograph;
+  -webkit-hyphens: manual;
+  hyphens: manual;
+  line-break: strict;
+}
+
+/* Layout: a sticky bar across the top, then one centred reading column. */
+.content { max-width: calc(var(--max) + 4rem); margin: 0 auto; padding: 0 2rem; }
+.wrap { padding: 0; }
+
+/* Top bar: brand, section links, language switch. */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: calc(var(--max) + 4rem); margin: 0 auto; padding: 0 2rem;
+  height: var(--bar);
+  display: flex; align-items: stretch;
+}
+.brand {
+  align-self: center; flex: none;
+  margin-right: 1.25rem; padding-right: 1.25rem;
+  border-right: 1px solid var(--line);
+  font-family: var(--serif); font-size: 1.05rem; line-height: 1.4; color: var(--fg);
+  white-space: nowrap;
+}
+.brand:hover { color: var(--fg); }
+.nav {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; gap: 0.25rem;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav a {
+  flex: none; display: flex; align-items: center;
+  padding: 0 0.65rem;
+  border-top: 2px solid transparent; border-bottom: 2px solid transparent;
+  color: var(--muted); font-size: 0.92rem; line-height: 1.5;
+  white-space: nowrap;
+}
+.nav a:hover { color: var(--fg); }
+.nav a.is-active { color: var(--fg); border-bottom-color: var(--fg); }
+.lang-toggle {
+  align-self: center; flex: none;
+  margin-left: 0.75rem;
+  font: inherit; font-size: 0.85rem; line-height: 1.4;
+  color: var(--muted); background: none;
+  border: 1px solid var(--line); border-radius: 2px;
+  padding: 0.2rem 0.65rem; cursor: pointer;
+}
+.lang-toggle:hover { color: var(--fg); border-color: var(--fg); }
+
+/* Hero */
+.hero { padding-top: 4.5rem; padding-bottom: 2.25rem; border-bottom: 1px solid var(--line); }
+.hero h1 { margin: 0 0 0.9rem; font-size: 2.1rem; line-height: 1.2; }
+.alt-name { display: block; margin-top: 0.3rem; font-size: 1rem; color: var(--muted); font-family: var(--sans); }
+.tagline { margin: 0 0 0.6rem; font-size: 1.08rem; line-height: 1.6; color: var(--fg); }
+.affil { margin: 0 0 1.5rem; color: var(--muted); font-size: 0.94rem; }
+
+.links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.links a {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--line); border-radius: 2px;
+  color: var(--fg); font-size: 0.88rem;
+}
+.links a:hover { border-color: var(--fg); }
+.links svg { width: 0.95rem; height: 0.95rem; flex: none; }
+.links .is-placeholder { color: var(--muted); cursor: default; border-style: dashed; }
+.links .is-placeholder:hover { color: var(--muted); border-color: var(--line); }
+.links small { font-size: 0.72rem; color: var(--muted); }
+
+/* Sections: separated by a hairline, not by large white space. */
+.section { padding-top: 2.25rem; padding-bottom: 2.25rem; border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--bar) + 0.75rem); }
+.section h2 { margin: 0 0 1.1rem; font-size: 1.3rem; line-height: 1.3; }
+.section p { margin: 0 0 1.1rem; }
+.section p:last-child { margin-bottom: 0; }
+
+h3 { margin: 0 0 0.35rem; font-size: 1.06rem; line-height: 1.4; }
+
+/* About: small portrait at the top right, text wraps around it. */
+.portrait { float: right; width: 160px; margin: 0.3rem 0 0.8rem 1.5rem; }
+.portrait img { display: block; width: 100%; height: auto; max-width: 160px; max-height: 160px; }
+.portrait figcaption { margin-top: 0.4rem; font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
+#about::after { content: ""; display: table; clear: both; }
+
+.section .section-sub { margin: -0.7rem 0 1.1rem; font-size: 0.9rem; color: var(--muted); text-align: left; }
+
+/* Research */
+.research { list-style: none; margin: 0; padding: 0; counter-reset: r; }
+.research li { position: relative; padding-left: 1.75rem; margin-bottom: 1.6rem; counter-increment: r; }
+.research li:last-child { margin-bottom: 0; }
+.research li::before {
+  content: counter(r) ".";
+  position: absolute; left: 0; top: 0.05rem;
+  font-family: var(--serif); color: var(--muted);
+}
+.research .q { margin: 0 0 0.2rem; }
+.research .m { margin: 0; color: var(--muted); }
+
+/* Work: two columns of entries, each topped by a hairline. */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 2rem; }
+.card { border-top: 1px solid var(--line); padding-top: 0.9rem; }
+.card h3 { margin-bottom: 0.05rem; }
+.card .zh-name { color: var(--muted); margin-left: 0.25rem; }
+.card-sub { font-size: 0.86rem; color: var(--muted); margin: 0 0 0.6rem !important; }
+.card p { font-size: 0.94rem; margin: 0 0 0.45rem; }
+
+/* Writing: one line per piece. */
+.writing { list-style: none; margin: 0; padding: 0; }
+.writing li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.8rem; padding: 0.4rem 0; }
+.writing .w-title { font-family: var(--serif); color: var(--fg); }
+.writing .is-placeholder .w-title { color: var(--muted); }
+.writing .w-note { font-size: 0.8rem; color: var(--muted); border: 1px dashed var(--line); border-radius: 2px; padding: 0 0.45rem; }
+
+/* Contact */
+.contact { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1.5rem; margin: 0; }
+.contact dt { color: var(--muted); }
+.contact dd { margin: 0; }
+
+.footer { padding-top: 1.5rem; padding-bottom: 3rem; color: var(--muted); font-size: 0.82rem; }
+
+/* Narrow screens: same top bar, tighter; the links scroll sideways if they don't fit. */
+@media (max-width: 899px) {
+  .content { padding: 0 1.5rem; }
+  .topbar-inner { padding: 0 1rem; }
+  .brand { margin-right: 0.75rem; padding-right: 0.75rem; }
+  .nav { gap: 0; }
+  .hero { padding-top: 2.75rem; }
+}
+
+@media (max-width: 640px) {
+  .content { padding: 0 1.15rem; }
+  .brand { display: none; }
+  .topbar-inner { padding: 0 0.75rem 0 0.4rem; }
+  .hero { padding-top: 2.25rem; }
+  .hero h1 { font-size: 1.85rem; }
+  .tagline { font-size: 1.04rem; }
+  .research li { padding-left: 1.4rem; }
+  .portrait { width: 112px; margin-left: 1rem; }
+  #about p { text-align: left; }
+  .cards { grid-template-columns: 1fr; }
+}
+
+@media print {
+  .topbar { display: none; }
+}

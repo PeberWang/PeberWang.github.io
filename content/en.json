@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "title": "Mingpei Wang",
+    "description": "Mingpei Wang: political economy of regulation, and the engineering that makes research repeatable.",
+    "lang_toggle": "中文",
+    "lang_toggle_aria": "Switch language / 切换语言"
+  },
+  "nav": {
+    "about": "About",
+    "research": "Research",
+    "projects": "Projects",
+    "writing": "Writing",
+    "contact": "Contact"
+  },
+  "hero": {
+    "name": "Mingpei Wang",
+    "alt_name": "王铭培",
+    "tagline": "Political economy of regulation, and the engineering that makes research repeatable.",
+    "affiliation": "Master's student, Harris School of Public Policy, University of Chicago. BA in PPE, Nankai University.",
+    "link_email": "Email",
+    "link_github": "GitHub",
+    "link_cv": "CV",
+    "cv_pending": "soon",
+    "cv_pending_tooltip": "CV coming soon"
+  },
+  "about": {
+    "portrait_alt": "Mingpei Wang on the Bund, Shanghai",
+    "now": "Now: first year at Harris; building Triad and Context Kernel.",
+    "paragraphs": [
+      "I study how authoritarian states regulate. My work looks inside local regulatory agencies in China: how their internal incentives shape enforcement, how informal enforcers and citizen reporting fit into the system, and how documents moving down the bureaucracy carry pressure from above. Fieldwork so far includes 71 semi-structured interviews in Shenzhen's market regulation and housing bureaus.",
+      "I also build my own tools, on top of OpenClaw, the personal AI platform I use every day. Building them shows me where research time actually goes, in reading intake, transcription and coding, and in keeping track of what was decided and why. Once a step is written down as a tool, it can be checked and run again."
+    ]
+  },
+  "research": {
+    "items": [
+      {
+        "title": "Incentives inside regulators and enforcement outcomes",
+        "question": "How do evaluation and career incentives inside a regulatory bureau shape what gets enforced, and against whom?",
+        "method": "Game-theoretic models, checked against fieldwork interviews in Shenzhen."
+      },
+      {
+        "title": "Informal enforcers and reporting systems",
+        "question": "What changes when the state relies on people outside the bureaucracy to find and report violations?",
+        "method": "Field interviews combined with econometric analysis."
+      },
+      {
+        "title": "Textual Hierarchy",
+        "question": "How do documents passed down the bureaucracy carry coercion from higher levels, especially in external affairs?",
+        "method": "A corpus of policy documents, read for how text and instructions are carried across administrative levels."
+      }
+    ]
+  },
+  "projects": {
+    "subtitle": "What I'm building",
+    "intro": "A personal system for living and working in an AI-native way. It has four parts in layers: Triad is the interface on the outside, Context Kernel is the memory underneath, and Docket and DayPlan are where that memory meets actual projects and actual days.",
+    "cards": [
+      {
+        "name": "Triad",
+        "local_name": "",
+        "status": "Interface · desktop and mobile · in development",
+        "summary": "The everyday interface between me and a personal AI, on desktop and phone.",
+        "detail": "A client for OpenClaw that I maintain myself, so the same sessions are reachable from any device, not only a terminal."
+      },
+      {
+        "name": "Docket",
+        "local_name": "",
+        "status": "Project library · in use",
+        "summary": "The link between a personal AI and coding agents, so one person can get more done.",
+        "detail": "Agents file structured requests; I review them in one panel, and each decision goes back as an instruction."
+      },
+      {
+        "name": "DayPlan",
+        "local_name": "",
+        "status": "Planning library · in use",
+        "summary": "Time management with a personal AI.",
+        "detail": "Logs each day's plan and what got done, with a time ledger of where the hours went."
+      },
+      {
+        "name": "Context Kernel",
+        "local_name": "",
+        "status": "Memory · in development",
+        "summary": "A minimal, proactive, local memory system for a personal AI.",
+        "detail": "Sits under Docket and DayPlan: they give it facts, and it gives them understanding."
+      }
+    ]
+  },
+  "writing": {
+    "items": [
+      {
+        "title": "（标题待补）",
+        "note": "English version pending"
+      }
+    ]
+  },
+  "contact": {
+    "email_label": "Email",
+    "email": "mingpeiwang123@gmail.com",
+    "github_label": "GitHub",
+    "github_handle": "@PeberWang"
+  },
+  "footer": {
+    "copyright": "© 2026 Mingpei Wang"
+  }
+}
