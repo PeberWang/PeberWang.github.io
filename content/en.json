@@ -40,14 +40,14 @@
         "method": "Game-theoretic models, checked against fieldwork interviews in Shenzhen."
       },
       {
-        "title": "Informal enforcers and reporting systems",
-        "question": "What changes when the state relies on people outside the bureaucracy to find and report violations?",
-        "method": "Field interviews combined with econometric analysis."
-      },
-      {
         "title": "Textual Hierarchy",
         "question": "How do documents passed down the bureaucracy carry coercion from higher levels, especially in external affairs?",
         "method": "A corpus of policy documents, read for how text and instructions are carried across administrative levels."
+      },
+      {
+        "title": "Informal enforcers and reporting systems",
+        "question": "What changes when the state relies on people outside the bureaucracy to find and report violations?",
+        "method": "Field interviews combined with econometric analysis."
       }
     ]
   },
