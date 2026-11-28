@@ -135,7 +135,7 @@ gh repo create PeberWang/PeberWang.github.io --public --source=. --push
 ## 还需要铭培补的内容
 
 1. **CV 链接**：首屏 CV 按钮现在是虚线占位（`index.html` 里有 `TODO(Mingpei)` 注释）。拿到 PDF 后放到 `cv/`，在 `index.html` 里给按钮加 `href`、去掉 `is-placeholder`，并在编辑器里清空「CV 按钮小字」
-2. **项目链接**：Tact、Docket、DayPlan 已链到公开仓库；Triad 没有仓库，Cortex 的仓库（context-kernel）是私有的，读者点进去会 404，都先不加
+2. **项目链接**：Tact、Docket、DayPlan 已链到公开仓库；Triad 没有仓库，Cortex 的仓库（cortex，原名 context-kernel）是私有的，读者点进去会 404，都先不加
 3. **「现在」那一行**：照片下的那句是代拟的，待确认
 4. **Writing**：第一篇已上，中文 `writing/companionship.html`（见 `CHANGES-writing.md`），英文 `writing/companionship-en.html`（见 `CHANGES-writing-en.md`）；日期待确认
 5. 其余措辞判断见 `OPENCLAW_HANDOFF.md`、`CHANGES-content.md`

@@ -66,7 +66,7 @@
         "local_name": "",
         "status": "OpenClaw 插件 · 已开源",
         "detail": "回复发出之前，先由一个小模型判断该多长，只发一个版本。 personal AI 该像秘书回话，不该每次都交一份报告。插件按提问判断短、中、长，任何一步失败都原样放行。",
-        "link": "https://github.com/PeberWang/brevity-router"
+        "link": "https://github.com/PeberWang/tact"
       },
       {
         "name": "Cortex",

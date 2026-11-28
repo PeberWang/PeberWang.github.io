@@ -66,7 +66,7 @@
         "local_name": "",
         "status": "OpenClaw plugin · open source",
         "detail": "Before a reply goes out, a small model decides how long it should be, and only one version is sent. Personal AI should answer like a secretary, not a report. The plugin picks short, medium or long from the question itself, and if anything fails it sends the original text unchanged.",
-        "link": "https://github.com/PeberWang/brevity-router"
+        "link": "https://github.com/PeberWang/tact"
       },
       {
         "name": "Cortex",
