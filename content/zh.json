@@ -81,6 +81,13 @@
         "status": "记忆 · 开发中",
         "summary": "最小化、有主动性、本地的 Personal AI 记忆系统。",
         "detail": "垫在案头和日规划之下：两个库给它事实，它给两个库理解。"
+      },
+      {
+        "name": "Brevity Router",
+        "local_name": "答复长度路由",
+        "status": "OpenClaw 插件 · 已开源",
+        "summary": "回复发出之前，先由一个小模型判断该多长，只发一个版本。",
+        "detail": "personal AI 该像秘书回话，不该每次都交一份报告。插件按提问判断短、中、长，任何一步失败都原样放行。"
       }
     ]
   },

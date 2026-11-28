@@ -81,6 +81,13 @@
         "status": "Memory · in development",
         "summary": "A minimal, proactive, local memory system for a personal AI.",
         "detail": "Sits under Docket and DayPlan: they give it facts, and it gives them understanding."
+      },
+      {
+        "name": "Brevity Router",
+        "local_name": "",
+        "status": "OpenClaw plugin · open source",
+        "summary": "Before a reply goes out, a small model decides how long it should be, and only one version is sent.",
+        "detail": "Personal AI should answer like a secretary, not a report. The plugin picks short, medium or long from the question itself, and if anything fails it sends the original text unchanged."
       }
     ]
   },
