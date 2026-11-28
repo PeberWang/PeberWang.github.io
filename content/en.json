@@ -54,8 +54,6 @@
   "projects": {
     "subtitle": "The 2.5 paradigm",
     "intro": "Together, these five projects form one personal system for living and working in an AI-native way, arranged in layers. Triad is the interface on the outer layer, through which I meet the system every day; Cortex is the memory at the bottom; Docket and DayPlan are the two libraries where that memory reaches concrete projects and concrete days; and Tact routes replies, deciding how each one should be delivered before it goes out.",
-    "umbrella": "All five projects are indexed in one place: the 2.5 Paradigm repository.",
-    "umbrella_link": "https://github.com/PeberWang/two-point-five",
     "cards": [
       {
         "name": "Triad",

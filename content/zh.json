@@ -54,8 +54,6 @@
   "projects": {
     "subtitle": "我在做的东西",
     "intro": "这五个项目合起来是一套个人系统，服务于 AI 原生的生活与工作方式，按层次搭建：Triad 在最外层，是我每天和这套系统打交道的界面；Cortex 在最底层，管记忆；Docket 和 DayPlan 是记忆落到具体项目、具体日子上的两个库；Tact 管回复路由，每条回复发出去之前，先定下它该以什么样子出现。",
-    "umbrella": "五个项目的总入口与索引：2.5 范式仓库。",
-    "umbrella_link": "https://github.com/PeberWang/two-point-five",
     "cards": [
       {
         "name": "Triad",
