@@ -3,6 +3,8 @@
 //   data-k="a.b.0.c"      text of the element
 //   data-ka="attr:a.b"    an attribute (comma-separate several)
 //   data-mailto="a.b"     href="mailto:<value>"
+//   data-link="a.b"       on an <a>: optional URL, opened in a new window; without one the <a>
+//                         has no href and reads as plain text
 //   data-optional         hide the element when its value is empty
 //   data-other-lang       mark the element as being in the other language
 // index.html carries a copy of both files (the content-* blocks, kept in sync by edit.py), so
@@ -40,6 +42,18 @@
     each("[data-mailto]", function (el) {
       el.setAttribute("href", "mailto:" + (get(c, el.getAttribute("data-mailto")) || ""));
     });
+    each("[data-link]", function (el) {
+      var v = get(c, el.getAttribute("data-link"));
+      if (v) {
+        el.setAttribute("href", v);
+        el.setAttribute("target", "_blank");
+        el.setAttribute("rel", "noopener noreferrer");
+      } else {
+        el.removeAttribute("href");
+        el.removeAttribute("target");
+        el.removeAttribute("rel");
+      }
+    });
     each("[data-other-lang]", function (el) { el.setAttribute("lang", other); });
   }
 
@@ -64,6 +78,13 @@
   button.addEventListener("click", function () {
     setLang(current() === "zh" ? "en" : "zh");
   });
+  // For the in-place editor that edit.py adds to the page; unused on the published site.
+  window.homepage = {
+    lang: current,
+    get: function (lang) { return content[lang]; },
+    set: function (lang, data) { content[lang] = data; if (lang === current()) { render(lang); } },
+    render: function () { render(current()); }
+  };
 
   if (location.protocol === "file:" || !window.fetch) { return; }
   function load(lang) {

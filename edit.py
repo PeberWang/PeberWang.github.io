@@ -4,8 +4,9 @@
     python3 edit.py          start the editor
     python3 edit.py --sync   only rewrite index.html from the JSON files, then exit
 
-Serves on 127.0.0.1 at a random port and prints two addresses: the editor (/edit) and
-the page itself (/). Saving writes the JSON back, keeps the previous version as
+Serves on 127.0.0.1 at a random port and prints the addresses: the page in place-edit mode
+(/?edit=1, click any text on the page and type), the form editor (/edit, every field in a
+list, for many changes at once) and the plain page (/). Saving writes the JSON back, keeps the previous version as
 content/<lang>.json.bak, and rewrites index.html so it carries the same text: a copy of
 both JSON files in <script type="application/json"> blocks (used when the page is opened
 as a file), and the English text in the slots themselves (shown when JS is off).
@@ -20,6 +21,7 @@ import os
 import secrets
 import shutil
 import sys
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -30,6 +32,8 @@ LANGS = ("zh", "en")
 TOKEN = secrets.token_urlsafe(18)
 # Only these parts of the folder are served as the page; notes, backups and this script are not.
 STATIC_DIRS = ("assets",)
+# Saves read, change and write whole files; one at a time.
+WRITE_LOCK = threading.Lock()
 
 
 def content_path(lang):
@@ -72,7 +76,7 @@ def write_json(lang, data):
 # their content is plain text. The static fill is English, matching the default language.
 HTML_PATH = ROOT / "index.html"
 TEXT_SLOT = re.compile(r'(<(\w+)\b[^>]*?\sdata-k="([^"]+)"[^>]*>)(.*?)(</\2>)', re.S)
-MARKED_TAG = re.compile(r'<\w+\b[^>]*\sdata-(?:k|ka|mailto|optional|other-lang)\b[^>]*>')
+MARKED_TAG = re.compile(r'<\w+\b[^>]*\sdata-(?:k|ka|mailto|link|optional|other-lang)\b[^>]*>')
 INLINE_BLOCK = re.compile(r'(<script type="application/json" id="content-(zh|en)">)(.*?)(</script>)', re.S)
 
 
@@ -102,6 +106,15 @@ def fill_tag(tag, data):
             tag = set_attr(tag, name.strip(), lookup(data, path.strip()))
     if get_attr(tag, "data-mailto"):
         tag = set_attr(tag, "href", "mailto:" + lookup(data, get_attr(tag, "data-mailto")))
+    if get_attr(tag, "data-link"):
+        # Optional field: a card without a link keeps an <a> with no href, i.e. plain text.
+        try:
+            url = lookup(data, get_attr(tag, "data-link"))
+        except (KeyError, IndexError):
+            url = ""
+        tag = re.sub(r'\s(?:href|target|rel)="[^"]*"', "", tag)
+        if url:
+            tag = tag[:-1] + ' href="%s" target="_blank" rel="noopener noreferrer">' % html.escape(url, quote=True)
     if re.search(r"\sdata-other-lang\b", tag):
         tag = set_attr(tag, "lang", "zh-Hans")
     if re.search(r"\sdata-optional\b", tag):
@@ -156,6 +169,27 @@ def other(lang):
     return "en" if lang == "zh" else "zh"
 
 
+def set_field(lang, path, value, old):
+    """Change one text field, as the in-place editor does. old is the text the page showed;
+    if the file has changed since (say, in the form editor), refuse rather than overwrite."""
+    if not isinstance(value, str) or not isinstance(path, str):
+        raise ValueError("path and value must be text")
+    data = read_json(content_path(lang))
+    keys = path.split(".")
+    try:
+        parent = lookup(data, ".".join(keys[:-1])) if len(keys) > 1 else data
+        last = int(keys[-1]) if isinstance(parent, list) else keys[-1]
+        current = parent[last]
+    except (KeyError, IndexError, ValueError, TypeError):
+        raise ValueError("no field %s in %s.json" % (path, lang))
+    if not isinstance(current, str):
+        raise ValueError("%s is not a text field" % path)
+    if current != old:
+        raise ValueError("%s 已在别处改过（文件里现在是「%s」），刷新页面后再改" % (path, current))
+    parent[last] = value
+    return write_json(lang, data)
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "homepage-edit"
 
@@ -191,11 +225,17 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get("X-Edit-Token") != TOKEN:
                 return self.send(403, {"error": "bad token"})
             return self.send(200, {lang: read_json(content_path(lang)) for lang in LANGS})
+        if path == "/__edit/inplace.js":
+            return self.send(200, INPLACE_JS, "application/javascript; charset=utf-8")
         return self.static(path)
 
     def static(self, path):
         if path == "/":
-            target = ROOT / "index.html"
+            # The page as published, plus the in-place editor (it stays off until ?edit=1).
+            page = HTML_PATH.read_text(encoding="utf-8")
+            hook = ('<script>window.HOMEPAGE_EDIT = {token: "%s"};</script>\n'
+                    '<script src="/__edit/inplace.js"></script>\n</body>' % TOKEN)
+            return self.send(200, page.replace("</body>", hook, 1), "text/html; charset=utf-8")
         elif path in ("/content/zh.json", "/content/en.json"):
             target = ROOT / path.lstrip("/")
         elif path.startswith(tuple("/%s/" % d for d in STATIC_DIRS)):
@@ -221,18 +261,27 @@ class Handler(BaseHTTPRequestHandler):
             lang = req.get("lang")
             if lang not in LANGS:
                 raise ValueError("unknown language")
-            if path == "/api/save":
-                data = req.get("data")
-                if shape(data) != shape(read_json(content_path(other(lang)))):
-                    raise ValueError("fields differ from %s.json; keys and list lengths must match" % other(lang))
-                bak = write_json(lang, data)
-                return self.send(200, {"ok": True, "backup": str(bak.relative_to(ROOT))})
-            if path == "/api/restore":
-                restore_json(lang)
-                return self.send(200, {"ok": True, "data": read_json(content_path(lang))})
+            with WRITE_LOCK:
+                if path == "/api/save":
+                    data = req.get("data")
+                    if shape(data) != shape(read_json(content_path(other(lang)))):
+                        raise ValueError("fields differ from %s.json; keys and list lengths must match" % other(lang))
+                    # base: the version the form editor loaded. Refuse if the file moved on since.
+                    if "base" in req and req["base"] != read_json(content_path(lang)):
+                        raise ValueError("%s.json 在编辑器打开后被改过（多半是就地编辑），先复制好你的改动，再刷新编辑器" % lang)
+                    bak = write_json(lang, data)
+                    return self.send(200, {"ok": True, "backup": str(bak.relative_to(ROOT))})
+                if path == "/api/set":
+                    bak = set_field(lang, req.get("path"), req.get("value"), req.get("old"))
+                    return self.send(200, {"ok": True, "backup": str(bak.relative_to(ROOT))})
+                if path == "/api/restore":
+                    restore_json(lang)
+                    return self.send(200, {"ok": True, "data": read_json(content_path(lang))})
             return self.send(404, {"error": "not found"})
         except (ValueError, json.JSONDecodeError) as e:
             return self.send(400, {"error": str(e)})
+        except OSError as e:
+            return self.send(500, {"error": "写文件失败：%s" % e})
 
 
 EDITOR_HTML = r"""<!doctype html>
@@ -290,6 +339,7 @@ EDITOR_HTML = r"""<!doctype html>
   <span id="status">载入中…</span>
   <button type="button" id="restore" title="把当前语言换回上次保存前的版本（.bak）">撤回上次保存</button>
   <button type="button" id="save" class="primary" disabled title="⌘S / Ctrl+S">保存</button>
+  <a class="btn" id="inplace" href="/?edit=1&amp;lang=zh" title="在页面上点文字直接改">就地编辑</a>
   <a class="btn" id="view" href="/" target="homepage-preview">打开页面</a>
 </header>
 <main>
@@ -308,7 +358,7 @@ const LABELS = {
   cv_pending_tooltip:"CV 按钮悬停提示", portrait_alt:"照片替代文字", now:"照片下的「现在」",
   paragraphs:"正文段落", items:"条目", question:"问题", method:"方法",
   subtitle:"副标题", intro:"开头一段", cards:"卡片", local_name:"名字旁的中文名（留空则不显示）",
-  status:"小标题（类别 · 状态）", summary:"定位", detail:"在做什么", note:"标签（留空则不显示）",
+  status:"小标题（类别 · 状态）", link:"仓库链接（名字点过去的地址）", summary:"定位", detail:"在做什么", note:"标签（留空则不显示）",
   email_label:"邮箱标签", email:"邮箱地址（也用于首屏 Email 按钮）", github_label:"GitHub 标签",
   github_handle:"GitHub 显示名", copyright:"版权行"
 };
@@ -405,6 +455,7 @@ function setLang(lang) {
   state.lang = lang;
   document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   $("#view").href = "/?lang=" + lang;
+  $("#inplace").href = "/?edit=1&lang=" + lang;
   renderFields();
 }
 
@@ -413,7 +464,7 @@ async function save() {
   if (!dirty.length) return;
   try {
     for (const l of dirty) {
-      await api("POST", "/api/save", { lang:l, data: state.data[l] });
+      await api("POST", "/api/save", { lang:l, data: state.data[l], base: state.saved[l] });
       state.saved[l] = clone(state.data[l]);
     }
     renderFields();
@@ -449,6 +500,311 @@ api("GET", "/api/content").then((j) => {
 """
 
 
+# Added to the page only when edit.py serves it (see Handler.static), never published.
+# Every slot the page fills from the JSON already names its field: data-k="about.paragraphs.0".
+# In edit mode those become editable; leaving a field (or ⌘S) saves that one field.
+INPLACE_JS = r"""(function () {
+  var cfg = window.HOMEPAGE_EDIT, hp = window.homepage;
+  if (!cfg || !hp) { return; }
+  var root = document.documentElement;
+  var NAME = { zh: "中文", en: "English" };
+  var BAR = 28;
+  var on = false;
+  var pending = {};            // "lang|path" -> {lang, path, value, old, el}, not yet written
+  var queue = Promise.resolve();
+  var bar, msg, langLabel, fab;
+
+  var css = document.createElement("style");
+  css.textContent = [
+    "html.cms-on body { padding-top: " + BAR + "px; }",
+    "html.cms-on .topbar { top: " + BAR + "px; }",
+    ".cms-bar { position: fixed; top: 0; left: 0; right: 0; height: " + BAR + "px; z-index: 1000; display: flex;",
+    "  align-items: center; gap: .9rem; padding: 0 .9rem; background: #fbf7ec; border-bottom: 1px solid #e3d8bd;",
+    "  color: #5c4b22; font: 12px/1 -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; white-space: nowrap; }",
+    ".cms-bar b { font-weight: 600; }",
+    ".cms-bar .cms-msg { margin-left: auto; overflow: hidden; text-overflow: ellipsis; color: #7a6a44; }",
+    ".cms-bar .cms-msg.is-dirty { color: #9a5b00; }",
+    ".cms-bar .cms-msg.is-ok { color: #2e6b34; }",
+    ".cms-bar .cms-msg.is-error { color: #b3261e; font-weight: 600; }",
+    ".cms-bar button, .cms-bar a, .cms-fab { font: inherit; color: inherit; background: none; border: 1px solid #d8cba8;",
+    "  border-radius: 3px; padding: 3px 7px; cursor: pointer; text-decoration: none; }",
+    ".cms-bar button:hover, .cms-bar a:hover { border-color: #5c4b22; }",
+    ".cms-fab { position: fixed; right: 14px; bottom: 14px; z-index: 1000; background: #fbf7ec; color: #5c4b22;",
+    "  font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; padding: 5px 10px; }",
+    "html.cms-on .cms-fab { display: none; }",
+    "html.cms-on [data-cms] { cursor: text; border-radius: 2px; transition: outline-color .12s; outline: 1px dashed transparent; outline-offset: 2px; }",
+    "html.cms-on [data-cms]:hover { outline-color: rgba(31, 78, 121, .45); }",
+    "html.cms-on [data-cms]:focus { outline: 2px solid #1f4e79; background: rgba(31, 78, 121, .05); }",
+    "html.cms-on [data-cms].cms-dirty { background: rgba(214, 140, 0, .13); }",
+    "html.cms-on [data-cms].cms-error { outline: 2px solid #b3261e; background: rgba(179, 38, 30, .07); }",
+    // Empty optional fields are hidden on the page; in edit mode show them so they can be filled.
+    "html.cms-on [data-cms][data-optional][hidden] { display: inline !important; }",
+    "html.cms-on [data-cms]:empty::before { content: '（空）'; color: #aaa; font-weight: 400; }"
+  ].join("\n");
+  document.head.appendChild(css);
+
+  function get(obj, path) {
+    return path.split(".").reduce(function (o, k) { return o == null ? undefined : o[k]; }, obj);
+  }
+  function put(obj, path, value) {
+    var keys = path.split(".");
+    var parent = keys.length > 1 ? get(obj, keys.slice(0, -1).join(".")) : obj;
+    parent[keys[keys.length - 1]] = value;
+  }
+  function slots() {
+    // Visible text only: not <title>, not the language button (clicking it switches language).
+    return Array.prototype.filter.call(document.body.querySelectorAll("[data-k]"), function (el) {
+      return !el.closest("#lang-toggle") && !el.closest(".cms-bar");
+    });
+  }
+  function clean(s) { return s.replace(/ /g, " ").replace(/\s*\n\s*/g, " ").trim(); }
+  function count() { return Object.keys(pending).length; }
+
+  function say(text, kind) {
+    if (!msg) { return; }
+    msg.textContent = text;
+    msg.className = "cms-msg" + (kind ? " is-" + kind : "");
+  }
+  function showLang() {
+    if (!langLabel) { return; }
+    var l = hp.lang();
+    langLabel.textContent = "当前语言：" + NAME[l] + "（改的是 content/" + l + ".json）";
+    switchBtn.textContent = "切到 " + NAME[l === "zh" ? "en" : "zh"];
+  }
+
+  var switchBtn;
+  function buildBar() {
+    bar = document.createElement("div");
+    bar.className = "cms-bar";
+    bar.setAttribute("role", "status");
+    var hint = document.createElement("span");
+    hint.innerHTML = "<b>编辑模式</b> · 点文字直接改 · ⌘S 保存 · Esc 退出";
+    langLabel = document.createElement("span");
+    switchBtn = document.createElement("button");
+    switchBtn.type = "button";
+    switchBtn.onclick = function () { document.getElementById("lang-toggle").click(); };
+    msg = document.createElement("span");
+    var undo = document.createElement("button");
+    undo.type = "button";
+    undo.textContent = "撤回上次保存";
+    undo.title = "把当前语言的 JSON 和 .bak 互换；再按一次换回来";
+    undo.onclick = restore;
+    var form = document.createElement("a");
+    form.href = "/edit";
+    form.textContent = "表单编辑器";
+    form.title = "一栏一栏改，适合批量改";
+    var quit = document.createElement("button");
+    quit.type = "button";
+    quit.textContent = "退出";
+    quit.onclick = exit;
+    [hint, langLabel, switchBtn, msg, undo, form, quit].forEach(function (n) { bar.appendChild(n); });
+    document.body.appendChild(bar);
+  }
+
+  function enter() {
+    if (on) { return; }
+    on = true;
+    if (!bar) { buildBar(); }
+    bar.hidden = false;
+    root.classList.add("cms-on");
+    slots().forEach(function (el) {
+      el.setAttribute("data-cms", el.getAttribute("data-k"));
+      try { el.contentEditable = "plaintext-only"; } catch (e) { el.contentEditable = "true"; }
+      el.spellcheck = false;
+    });
+    showLang();
+    say("悬停看可改的字，点进去改");
+    setQuery(true);
+  }
+
+  function exit() {
+    if (!on) { return; }
+    var a = document.activeElement;
+    if (a && a.hasAttribute("data-cms")) { a.blur(); }
+    queue.then(function () {
+      if (count()) { say("还有 " + count() + " 处没保存成功，先处理（⌘S 重试）再退出", "error"); return; }
+      on = false;
+      root.classList.remove("cms-on");
+      bar.hidden = true;
+      slots().forEach(function (el) {
+        el.removeAttribute("contenteditable");
+        el.removeAttribute("data-cms");
+        el.classList.remove("cms-dirty", "cms-error");
+      });
+      hp.render();
+      setQuery(false);
+    });
+  }
+
+  function setQuery(edit) {
+    try {
+      var u = new URL(location.href);
+      if (edit) { u.searchParams.set("edit", "1"); } else { u.searchParams.delete("edit"); }
+      u.searchParams.set("lang", hp.lang());
+      history.replaceState(null, "", u);
+    } catch (e) {}
+  }
+
+  // Remember which language and field a slot belongs to when it is entered: switching language
+  // re-renders the slots, and a save must still go to the file the text was typed for.
+  function begin(el) {
+    var lang = hp.lang(), path = el.getAttribute("data-cms");
+    el._cms = { lang: lang, path: path };
+  }
+
+  function commit(el, focused) {
+    var c = el._cms;
+    if (!c) { return queue; }
+    var value = clean(el.textContent);
+    var key = c.lang + "|" + c.path;
+    var saved = get(hp.get(c.lang), c.path);
+    if (!focused && el.textContent !== value) { el.textContent = value; }
+    if (value === saved && !pending[key]) { el.classList.remove("cms-dirty", "cms-error"); return queue; }
+    if (value === saved) { delete pending[key]; el.classList.remove("cms-dirty", "cms-error"); say("没有改动"); return queue; }
+    pending[key] = { lang: c.lang, path: c.path, value: value, old: saved, el: el };
+    el.classList.add("cms-dirty");
+    return flush();
+  }
+
+  function post(url, body) {
+    return fetch(url, {
+      method: "POST",
+      headers: { "X-Edit-Token": cfg.token, "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { throw new Error(j.error || ("HTTP " + r.status)); }
+        return j;
+      });
+    }, function () { throw new Error("连不上 edit.py（终端里的编辑服务是不是关了？）"); });
+  }
+
+  // Write pending fields one by one. A failure stops the run, keeps the text on the page and in
+  // `pending`, and says so in the bar; ⌘S tries again.
+  function flush() {
+    queue = queue.then(function () {
+      var keys = Object.keys(pending);
+      if (!keys.length) { return; }
+      say("保存中…", "dirty");
+      return keys.reduce(function (p, key) {
+        return p.then(function () {
+          var item = pending[key];
+          if (!item) { return; }
+          return post("/api/set", { lang: item.lang, path: item.path, value: item.value, old: item.old })
+            .then(function (j) {
+              put(hp.get(item.lang), item.path, item.value);
+              if (pending[key] === item) { delete pending[key]; }
+              item.el.classList.remove("cms-dirty", "cms-error");
+              mirror(item);
+              say("已保存 " + NAME[item.lang] + " · " + item.path + "（旧版在 " + j.backup + "）", "ok");
+            });
+        });
+      }, Promise.resolve());
+    }).catch(function (e) {
+      Object.keys(pending).forEach(function (k) { pending[k].el.classList.add("cms-error"); });
+      say("保存失败：" + e.message + "。改动还在页面上，⌘S 重试", "error");
+    });
+    return queue;
+  }
+
+  // Other slots showing the same field (the name appears in the bar and the heading, the email
+  // in two places) follow at once.
+  function mirror(item) {
+    if (item.lang !== hp.lang()) { return; }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-k="' + item.path + '"]'), function (el) {
+      if (el !== item.el && el !== document.activeElement) { el.textContent = item.value; }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mailto="' + item.path + '"]'), function (el) {
+      el.setAttribute("href", "mailto:" + item.value);
+    });
+    if (item.path === "meta.title") { document.title = item.value; }
+  }
+
+  function restore() {
+    var lang = hp.lang();
+    var a = document.activeElement;
+    if (a && a.hasAttribute("data-cms")) { a.blur(); }
+    queue.then(function () {
+      if (count()) { say("有没保存成功的改动，先 ⌘S 重试或刷新放弃，再撤回", "error"); return; }
+      if (!confirm("把 content/" + lang + ".json 换回上次保存前的版本？（再按一次可换回来）")) { return; }
+      return post("/api/restore", { lang: lang }).then(function (j) {
+        hp.set(lang, j.data);
+        say("已撤回 " + NAME[lang] + " 的上次保存", "ok");
+      });
+    }).catch(function (e) { say("撤回失败：" + e.message, "error"); });
+  }
+
+  document.addEventListener("focusin", function (e) {
+    if (on && e.target.hasAttribute && e.target.hasAttribute("data-cms")) { begin(e.target); }
+  });
+  document.addEventListener("focusout", function (e) {
+    if (on && e.target._cms) { commit(e.target, false); }
+  });
+  document.addEventListener("input", function (e) {
+    if (!on || !e.target._cms) { return; }
+    e.target.classList.add("cms-dirty");
+    say("未保存 · 点别处或 ⌘S 保存", "dirty");
+  });
+  document.addEventListener("paste", function (e) {
+    if (!on || !e.target.closest || !e.target.closest("[data-cms]")) { return; }
+    e.preventDefault();
+    var text = clean((e.clipboardData || window.clipboardData).getData("text/plain") || "");
+    document.execCommand("insertText", false, text);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!on) { return; }
+    var a = document.activeElement;
+    var inSlot = a && a.hasAttribute && a.hasAttribute("data-cms");
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      if (inSlot) { commit(a, true); } else { flush(); }
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      exit();
+    } else if (e.key === "Enter" && inSlot) {
+      // Fields are single paragraphs: Enter finishes the field instead of adding a line.
+      e.preventDefault();
+      a.blur();
+    }
+  });
+  // Links on the page would navigate away mid-edit.
+  document.addEventListener("click", function (e) {
+    if (on && e.target.closest && e.target.closest("a") && !e.target.closest(".cms-bar")) { e.preventDefault(); }
+  }, true);
+  // Switching language re-renders every slot: wait until earlier saves are through.
+  var toggle = document.getElementById("lang-toggle");
+  var letThrough = false;
+  toggle.addEventListener("click", function (e) {
+    if (!on || letThrough) { return; }
+    e.stopImmediatePropagation();
+    queue.then(function () {
+      if (count()) { say("有没保存成功的改动，先 ⌘S 重试，再切换语言", "error"); return; }
+      letThrough = true;
+      toggle.click();
+      letThrough = false;
+      showLang();
+      setQuery(true);
+      say("已切到 " + NAME[hp.lang()] + "，现在改的是 content/" + hp.lang() + ".json");
+    });
+  }, true);
+  window.addEventListener("beforeunload", function (e) {
+    var a = document.activeElement;
+    var typing = a && a._cms && clean(a.textContent) !== get(hp.get(a._cms.lang), a._cms.path);
+    if (on && (count() || typing)) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  fab = document.createElement("button");
+  fab.type = "button";
+  fab.className = "cms-fab";
+  fab.textContent = "就地编辑";
+  fab.onclick = enter;
+  document.body.appendChild(fab);
+
+  if (new URLSearchParams(location.search).get("edit") === "1") { enter(); }
+})();
+"""
+
+
 def main():
     for lang in LANGS:
         if not content_path(lang).is_file():
@@ -461,8 +817,9 @@ def main():
         return
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     port = server.server_address[1]
-    print("编辑器  http://127.0.0.1:%d/edit" % port)
-    print("页面    http://127.0.0.1:%d/" % port)
+    print("就地编辑    http://127.0.0.1:%d/?edit=1   ← 点页面上的字直接改" % port)
+    print("表单编辑器  http://127.0.0.1:%d/edit      （批量改、改结构用）" % port)
+    print("页面        http://127.0.0.1:%d/" % port)
     print("Ctrl+C 退出", flush=True)
     try:
         server.serve_forever()

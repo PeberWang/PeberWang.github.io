@@ -25,7 +25,7 @@
   },
   "about": {
     "portrait_alt": "Mingpei Wang on the Bund, Shanghai",
-    "now": "Now: first year at Harris; building Triad and Context Kernel.",
+    "now": "Now: first year at Harris; building Triad and Cortex.",
     "paragraphs": [
       "I study how authoritarian states regulate. My work looks inside local regulatory agencies in China: how their internal incentives shape enforcement, how informal enforcers and citizen reporting fit into the system, and how documents moving down the bureaucracy carry pressure from above. Fieldwork so far includes 71 semi-structured interviews in Shenzhen's market regulation and housing bureaus.",
       "I also build my own tools, on top of OpenClaw, the personal AI platform I use every day. Building them shows me where research time actually goes, in reading intake, transcription and coding, and in keeping track of what was decided and why. Once a step is written down as a tool, it can be checked and run again."
@@ -52,7 +52,7 @@
   },
   "projects": {
     "subtitle": "What I'm building",
-    "intro": "A personal system for living and working in an AI-native way. It has four parts in layers: Triad is the interface on the outside, Context Kernel is the memory underneath, and Docket and DayPlan are where that memory meets actual projects and actual days.",
+    "intro": "A personal system for living and working in an AI-native way. It has four parts in layers: Triad is the interface on the outside, Cortex is the memory underneath, and Docket and DayPlan are where that memory meets actual projects and actual days.",
     "cards": [
       {
         "name": "Triad",
@@ -62,32 +62,35 @@
         "detail": "A client for OpenClaw that I maintain myself, so the same sessions are reachable from any device, not only a terminal."
       },
       {
+        "name": "Tact",
+        "local_name": "分寸",
+        "status": "OpenClaw plugin · open source",
+        "summary": "Before a reply goes out, a small model decides how long it should be, and only one version is sent.",
+        "detail": "Personal AI should answer like a secretary, not a report. The plugin picks short, medium or long from the question itself, and if anything fails it sends the original text unchanged.",
+        "link": "https://github.com/PeberWang/brevity-router"
+      },
+      {
+        "name": "Cortex",
+        "local_name": "皮层",
+        "status": "Memory · in development",
+        "summary": "A minimal, proactive, local memory system for a personal AI.",
+        "detail": "Sits under Docket and DayPlan: they give it facts, and it gives them understanding."
+      },
+      {
         "name": "Docket",
         "local_name": "",
         "status": "Project library · in use",
         "summary": "The link between a personal AI and coding agents, so one person can get more done.",
-        "detail": "Agents file structured requests; I review them in one panel, and each decision goes back as an instruction."
+        "detail": "Agents file structured requests; I review them in one panel, and each decision goes back as an instruction.",
+        "link": "https://github.com/PeberWang/docket"
       },
       {
         "name": "DayPlan",
         "local_name": "",
         "status": "Planning library · in use",
         "summary": "Time management with a personal AI.",
-        "detail": "Logs each day's plan and what got done, with a time ledger of where the hours went."
-      },
-      {
-        "name": "Context Kernel",
-        "local_name": "",
-        "status": "Memory · in development",
-        "summary": "A minimal, proactive, local memory system for a personal AI.",
-        "detail": "Sits under Docket and DayPlan: they give it facts, and it gives them understanding."
-      },
-      {
-        "name": "Brevity Router",
-        "local_name": "",
-        "status": "OpenClaw plugin · open source",
-        "summary": "Before a reply goes out, a small model decides how long it should be, and only one version is sent.",
-        "detail": "Personal AI should answer like a secretary, not a report. The plugin picks short, medium or long from the question itself, and if anything fails it sends the original text unchanged."
+        "detail": "Logs each day's plan and what got done, with a time ledger of where the hours went.",
+        "link": "https://github.com/PeberWang/dayplan"
       }
     ]
   },
@@ -101,7 +104,7 @@
   },
   "contact": {
     "email_label": "Email",
-    "email": "mingpeiwang123@gmail.com",
+    "email": "mingpeiwang@uchicago.edu",
     "github_label": "GitHub",
     "github_handle": "@PeberWang"
   },

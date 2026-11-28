@@ -160,6 +160,9 @@ h3 { margin: 0 0 0.35rem; font-size: 1.06rem; line-height: 1.4; }
 .card { border-top: 1px solid var(--line); padding-top: 0.9rem; }
 .card h3 { margin-bottom: 0.05rem; }
 .card .zh-name { color: var(--muted); margin-left: 0.25rem; }
+/* Card names link to the repository when there is one; otherwise they stay plain text. */
+.card-link:not([href]) { color: inherit; }
+.card-link[href]:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 .card-sub { font-size: 0.86rem; color: var(--muted); margin: 0 0 0.6rem !important; }
 .card p { font-size: 0.94rem; margin: 0 0 0.45rem; }
 
