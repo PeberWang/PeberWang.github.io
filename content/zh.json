@@ -14,7 +14,7 @@
   },
   "hero": {
     "name": "王铭培",
-    "alt_name": "Mingpei Wang",
+    "alt_name": "",
     "tagline": "研究监管的政治经济学，也动手搭让研究流程可以重复的工具。",
     "affiliation": "芝加哥大学哈里斯公共政策学院硕士在读，本科毕业于南开大学 PPE 实验班。",
     "link_email": "Email",
@@ -63,7 +63,7 @@
       },
       {
         "name": "Tact",
-        "local_name": "分寸",
+        "local_name": "",
         "status": "OpenClaw 插件 · 已开源",
         "summary": "回复发出之前，先由一个小模型判断该多长，只发一个版本。",
         "detail": "personal AI 该像秘书回话，不该每次都交一份报告。插件按提问判断短、中、长，任何一步失败都原样放行。",
@@ -71,14 +71,14 @@
       },
       {
         "name": "Cortex",
-        "local_name": "皮层",
+        "local_name": "",
         "status": "记忆 · 开发中",
         "summary": "最小化、有主动性、本地的 Personal AI 记忆系统。",
         "detail": "垫在案头和日规划之下：两个库给它事实，它给两个库理解。"
       },
       {
         "name": "Docket",
-        "local_name": "案头",
+        "local_name": "",
         "status": "项目库 · 在用",
         "summary": "衔接 Personal AI 与 Coding Agent 的媒介，放大一个人的生产力。",
         "detail": "agent 提交格式化的请示件，我在一个面板里集中批阅，批示再作为指令回到 agent。",
@@ -86,7 +86,7 @@
       },
       {
         "name": "DayPlan",
-        "local_name": "日规划",
+        "local_name": "",
         "status": "个人规划库 · 在用",
         "summary": "个人 AI 时间管理工具。",
         "detail": "逐日记下计划与完成情况，并附一本时间账，记清时间去了哪里。",

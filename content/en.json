@@ -14,7 +14,7 @@
   },
   "hero": {
     "name": "Mingpei Wang",
-    "alt_name": "王铭培",
+    "alt_name": "",
     "tagline": "Political economy of regulation, and the engineering that makes research repeatable.",
     "affiliation": "Master's student, Harris School of Public Policy, University of Chicago. BA in PPE, Nankai University.",
     "link_email": "Email",
@@ -63,7 +63,7 @@
       },
       {
         "name": "Tact",
-        "local_name": "分寸",
+        "local_name": "",
         "status": "OpenClaw plugin · open source",
         "summary": "Before a reply goes out, a small model decides how long it should be, and only one version is sent.",
         "detail": "Personal AI should answer like a secretary, not a report. The plugin picks short, medium or long from the question itself, and if anything fails it sends the original text unchanged.",
@@ -71,7 +71,7 @@
       },
       {
         "name": "Cortex",
-        "local_name": "皮层",
+        "local_name": "",
         "status": "Memory · in development",
         "summary": "A minimal, proactive, local memory system for a personal AI.",
         "detail": "Sits under Docket and DayPlan: they give it facts, and it gives them understanding."
