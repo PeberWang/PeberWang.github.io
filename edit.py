@@ -552,7 +552,12 @@ INPLACE_JS = r"""(function () {
     // Empty optional fields are hidden on the page; in edit mode show them so they can be filled.
     "html.cms-on [data-cms][data-optional][hidden] { display: inline !important; }",
     // data-blank: a slot meant to read as empty space (about.welcome); it keeps its height instead.
-    "html.cms-on [data-cms]:empty:not([data-blank])::before { content: '（空）'; color: #aaa; font-weight: 400; }"
+    "html.cms-on [data-cms]:empty:not([data-blank])::before { content: '（空）'; color: #aaa; font-weight: 400; }",
+    // ...but in edit mode an empty one still shows where it is: a faint dashed box, no text.
+    // flow-root: Chrome otherwise adds a paragraph margin below an empty editable block.
+    "html.cms-on [data-cms][data-blank] { display: flow-root; }",
+    "html.cms-on [data-cms][data-blank]:empty { outline: 1px dashed rgba(31, 78, 121, .32); background: rgba(31, 78, 121, .035); }",
+    "html.cms-on [data-cms][data-blank]:empty:hover { outline-color: rgba(31, 78, 121, .6); }"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -665,6 +670,7 @@ INPLACE_JS = r"""(function () {
       el.setAttribute("data-cms", el.getAttribute("data-k"));
       try { el.contentEditable = "plaintext-only"; } catch (e) { el.contentEditable = "true"; }
       el.spellcheck = false;
+      if (el.hasAttribute("data-blank")) { el.title = el.getAttribute("data-k") + " · 点这里写，留空就是一行空白"; }
     });
     showLang();
     say("悬停看可改的字，点进去改");
@@ -683,6 +689,7 @@ INPLACE_JS = r"""(function () {
       slots().forEach(function (el) {
         el.removeAttribute("contenteditable");
         el.removeAttribute("data-cms");
+        if (el.hasAttribute("data-blank")) { el.removeAttribute("title"); }
         el.classList.remove("cms-dirty", "cms-error");
       });
       hp.render();
@@ -875,7 +882,7 @@ def main():
         print("index.html 已按 content/*.json 更新")
     if "--sync" in sys.argv[1:]:
         return
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server = ThreadingHTTPServer(("127.0.0.1", int(os.environ.get("EDIT_PORT", "0"))), Handler)
     port = server.server_address[1]
     print("就地编辑    http://127.0.0.1:%d/?edit=1   ← 点页面上的字直接改" % port)
     print("表单编辑器  http://127.0.0.1:%d/edit      （批量改、改结构用）" % port)
