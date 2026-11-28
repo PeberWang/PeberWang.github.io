@@ -111,6 +111,7 @@ p:lang(zh-Hans), p :lang(zh-Hans) {
 .hero { padding-top: 4.5rem; padding-bottom: 2.25rem; border-bottom: 1px solid var(--line); }
 .hero h1 { margin: 0 0 0.9rem; font-size: 2.1rem; line-height: 1.2; }
 .alt-name { display: block; margin-top: 0.3rem; font-size: 1rem; color: var(--muted); font-family: var(--sans); }
+.alt-name:empty { display: none; }
 .tagline { margin: 0 0 0.6rem; font-size: 1.08rem; line-height: 1.6; color: var(--fg); }
 .affil { margin: 0 0 1.5rem; color: var(--muted); font-size: 0.94rem; white-space: pre-line; }
 
