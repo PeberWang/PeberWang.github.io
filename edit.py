@@ -357,7 +357,7 @@ const LABELS = {
   about:"简介", research:"研究", projects:"项目", writing:"写作", contact:"联系",
   name:"名字", alt_name:"另一种语言的名字", tagline:"一句话介绍", affiliation:"身份",
   link_email:"Email 按钮", link_github:"GitHub 按钮", link_cv:"CV 按钮", cv_pending:"CV 按钮小字（留空则不显示）",
-  cv_pending_tooltip:"CV 按钮悬停提示", portrait_alt:"照片替代文字", now:"照片下的「现在」",
+  cv_pending_tooltip:"CV 按钮悬停提示", portrait_alt:"照片替代文字", now:"照片下的「现在」", welcome:"简介末尾的欢迎语（留空则是一行空白）",
   paragraphs:"正文段落", items:"条目", question:"问题", method:"方法",
   subtitle:"副标题", intro:"开头一段", cards:"卡片", local_name:"名字旁的中文名（留空则不显示）",
   status:"小标题（类别 · 状态）", link:"仓库链接（名字点过去的地址）", summary:"定位", detail:"在做什么", note:"标签（留空则不显示）",
@@ -541,7 +541,8 @@ INPLACE_JS = r"""(function () {
     "html.cms-on [data-cms].cms-error { outline: 2px solid #b3261e; background: rgba(179, 38, 30, .07); }",
     // Empty optional fields are hidden on the page; in edit mode show them so they can be filled.
     "html.cms-on [data-cms][data-optional][hidden] { display: inline !important; }",
-    "html.cms-on [data-cms]:empty::before { content: '（空）'; color: #aaa; font-weight: 400; }"
+    // data-blank: a slot meant to read as empty space (about.welcome); it keeps its height instead.
+    "html.cms-on [data-cms]:empty:not([data-blank])::before { content: '（空）'; color: #aaa; font-weight: 400; }"
   ].join("\n");
   document.head.appendChild(css);
 
