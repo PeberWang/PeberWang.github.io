@@ -74,8 +74,7 @@
         "name": "Cortex",
         "local_name": "",
         "status": "记忆 · 开发中",
-        "detail": "一个精简、主动、跑在本地的 Personal AI 记忆系统。它垫在 Docket 和 DayPlan 之下：两个库把事实交给它，它再把对这些事实的理解交回去。",
-        "link": "https://github.com/PeberWang/cortex"
+        "detail": "一个精简、主动、跑在本地的 Personal AI 记忆系统。它垫在 Docket 和 DayPlan 之下：两个库把事实交给它，它再把对这些事实的理解交回去。"
       },
       {
         "name": "Docket",
@@ -98,6 +97,7 @@
       {
         "title": "陪伴「并不是」Personal AI 的本质",
         "date": "2026-11-11",
+        "venue": "",
         "url": "writing/companionship.html",
         "note": ""
       }

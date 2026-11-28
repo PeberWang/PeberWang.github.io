@@ -182,6 +182,7 @@ h3 { margin: 0 0 0.35rem; font-size: 1.06rem; line-height: 1.4; }
 .writing a.w-title[href]:hover { color: var(--link-hover); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 .writing a.w-title:not([href]) { color: var(--muted); }
 .writing .w-date { font-size: 0.86rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.writing .w-venue { font-size: 0.8rem; color: var(--muted); }
 .writing .w-note { font-size: 0.8rem; color: var(--muted); border: 1px dashed var(--line); border-radius: 2px; padding: 0 0.45rem; }
 
 /* Contact */

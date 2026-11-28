@@ -29,7 +29,8 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent
 CONTENT = ROOT / "content"
 LANGS = ("zh", "en")
-TOKEN = secrets.token_urlsafe(18)
+# EDIT_TOKEN lets a restart keep the token, so pages already open can still save.
+TOKEN = os.environ.get("EDIT_TOKEN") or secrets.token_urlsafe(18)
 # Only these parts of the folder are served as the page; notes, backups and this script are not.
 STATIC_DIRS = ("assets", "writing")
 # Saves read, change and write whole files; one at a time.
@@ -178,7 +179,7 @@ def other(lang):
     return "en" if lang == "zh" else "zh"
 
 
-def set_field(lang, path, value, old):
+def set_field(lang, path, value, old, force=False):
     """Change one text field, as the in-place editor does. old is the text the page showed;
     if the file has changed since (say, in the form editor), refuse rather than overwrite."""
     if not isinstance(value, str) or not isinstance(path, str):
@@ -193,10 +194,20 @@ def set_field(lang, path, value, old):
         raise ValueError("no field %s in %s.json" % (path, lang))
     if not isinstance(current, str):
         raise ValueError("%s is not a text field" % path)
-    if current != old:
-        raise ValueError("%s 已在别处改过（文件里现在是「%s」），刷新页面后再改" % (path, current))
+    if current == value:
+        return None  # already stored (a retry that got through before, or no change)
+    if current != old and not force:
+        raise Conflict(path, current)
     parent[last] = value
     return write_json(lang, data)
+
+
+class Conflict(ValueError):
+    """The field changed in the file after the page loaded it. The page gets the file's text
+    back and may save again on purpose (force), which overwrites it; the old file stays in .bak."""
+    def __init__(self, path, current):
+        ValueError.__init__(self, "%s 在文件里已被改成「%s」" % (path, current))
+        self.current = current
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -281,10 +292,13 @@ class Handler(BaseHTTPRequestHandler):
                     bak = write_json(lang, data)
                     return self.send(200, {"ok": True, "backup": str(bak.relative_to(ROOT))})
                 if path == "/api/set":
-                    bak = set_field(lang, req.get("path"), req.get("value"), req.get("old"))
+                    try:
+                        bak = set_field(lang, req.get("path"), req.get("value"), req.get("old"), bool(req.get("force")))
+                    except Conflict as e:
+                        return self.send(409, {"error": str(e), "conflict": True, "current": e.current})
                     # Read the field back from the file, so the page shows what was stored.
                     stored = lookup(read_json(content_path(lang)), req["path"])
-                    return self.send(200, {"ok": True, "backup": str(bak.relative_to(ROOT)), "value": stored})
+                    return self.send(200, {"ok": True, "backup": bak and str(bak.relative_to(ROOT)), "value": stored})
                 if path == "/api/restore":
                     restore_json(lang)
                     return self.send(200, {"ok": True, "data": read_json(content_path(lang))})
@@ -370,7 +384,7 @@ const LABELS = {
   paragraphs:"正文段落", items:"条目", question:"问题", method:"方法",
   subtitle:"副标题", intro:"开头一段", cards:"卡片", local_name:"名字旁的中文名（留空则不显示）",
   status:"小标题（类别 · 状态）", link:"仓库链接（名字点过去的地址）", summary:"定位", detail:"在做什么", note:"标签（留空则不显示）",
-  date:"日期（留空则不显示）", url:"文章页地址（如 writing/xxx.html；留空则标题不可点）",
+  date:"日期（留空则不显示）", venue:"发布处（留空则不显示）", url:"文章页地址（如 writing/xxx.html；留空则标题不可点）",
   email_label:"邮箱标签", email:"邮箱地址（也用于首屏 Email 按钮）", github_label:"GitHub 标签",
   github_handle:"GitHub 显示名", copyright:"版权行"
 };
@@ -622,6 +636,7 @@ INPLACE_JS = r"""(function () {
   function say(text, kind) {
     if (!msg) { return; }
     msg.textContent = text;
+    msg.title = text;
     msg.className = "cms-msg" + (kind ? " is-" + kind : "");
   }
   function showLang() {
@@ -648,6 +663,12 @@ INPLACE_JS = r"""(function () {
     undo.textContent = "撤回上次保存";
     undo.title = "把当前语言的 JSON 和 .bak 互换；再按一次换回来";
     undo.onclick = restore;
+    var save = document.createElement("button");
+    save.type = "button";
+    save.textContent = "保存";
+    save.title = "把页面上没保存的改动全部写回（⌘S）";
+    // Clicking it has already taken focus off the field, which queued that field; flush the rest.
+    save.onclick = function () { flush(); };
     var form = document.createElement("a");
     form.href = "/edit";
     form.textContent = "表单编辑器";
@@ -656,7 +677,7 @@ INPLACE_JS = r"""(function () {
     quit.type = "button";
     quit.textContent = "退出";
     quit.onclick = exit;
-    [hint, langLabel, switchBtn, msg, undo, form, quit].forEach(function (n) { bar.appendChild(n); });
+    [hint, langLabel, switchBtn, msg, save, undo, form, quit].forEach(function (n) { bar.appendChild(n); });
     document.body.appendChild(bar);
   }
 
@@ -734,7 +755,13 @@ INPLACE_JS = r"""(function () {
       body: JSON.stringify(body)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) { throw new Error(j.error || ("HTTP " + r.status)); }
+        if (!r.ok) {
+          var err = new Error(j.error || ("HTTP " + r.status));
+          err.status = r.status;
+          err.conflict = !!j.conflict;
+          err.current = j.current;
+          throw err;
+        }
         return j;
       });
     }, function () { throw new Error("连不上 edit.py（终端里的编辑服务是不是关了？）"); });
@@ -751,7 +778,7 @@ INPLACE_JS = r"""(function () {
         return p.then(function () {
           var item = pending[key];
           if (!item) { return; }
-          return post("/api/set", { lang: item.lang, path: item.path, value: item.value, old: item.old })
+          return post("/api/set", { lang: item.lang, path: item.path, value: item.value, old: item.old, force: !!item.force })
             .then(function (j) {
               // Show what the file now holds, not what was typed.
               var stored = typeof j.value === "string" ? j.value : item.value;
@@ -761,13 +788,26 @@ INPLACE_JS = r"""(function () {
               if (item.el !== document.activeElement && item.lang === hp.lang()) { item.el.textContent = stored; }
               item.value = stored;
               mirror(item);
-              say("已保存 " + NAME[item.lang] + " · " + item.path + "（旧版在 " + j.backup + "）", "ok");
+              say("已保存 " + NAME[item.lang] + " · " + item.path + (j.backup ? "（旧版在 " + j.backup + "）" : "（文件里本来就是这样）"), "ok");
+            }, function (e) {
+              // The file's text for this field changed since the page loaded it. Keep what is on
+              // screen; the next save (button or ⌘S) writes it over the file on purpose.
+              if (e.conflict) { item.old = e.current; item.force = true; }
+              throw e;
             });
         });
       }, Promise.resolve());
     }).catch(function (e) {
       Object.keys(pending).forEach(function (k) { pending[k].el.classList.add("cms-error"); });
-      say("保存失败：" + e.message + "。改动还在页面上，⌘S 重试", "error");
+      if (e.conflict) {
+        // Keep the bar short enough to show the way out; the full text is in the tooltip.
+        say("没保存：别处改过这段。点「保存」用你的版本覆盖（旧版留 .bak）", "error");
+        msg.title = e.message;
+      } else if (e.status === 400 && /no field/.test(e.message)) {
+        say("没保存：" + e.message + "，页面结构已经变了。先把你改的字复制出来，再刷新页面重改", "error");
+      } else {
+        say("保存失败：" + e.message + "。改动还在页面上，先别刷新，点「保存」或 ⌘S 重试", "error");
+      }
     });
     return queue;
   }
