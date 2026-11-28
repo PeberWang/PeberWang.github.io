@@ -8,7 +8,7 @@
   "nav": {
     "about": "About",
     "research": "Research",
-    "projects": "Projects",
+    "projects": "Projects: The 2.5 Paradigm",
     "writing": "Writing",
     "contact": "Contact"
   },
@@ -59,38 +59,33 @@
         "name": "Triad",
         "local_name": "",
         "status": "Interface · desktop and mobile · in development",
-        "summary": "The everyday interface between me and a personal AI, on desktop and phone.",
-        "detail": "A client for OpenClaw that I maintain myself, so the same sessions are reachable from any device, not only a terminal."
+        "detail": "The everyday interface between me and a personal AI, on desktop and phone. A client for OpenClaw that I maintain myself, so the same sessions are reachable from any device, not only a terminal."
       },
       {
         "name": "Tact",
         "local_name": "",
         "status": "OpenClaw plugin · open source",
-        "summary": "Before a reply goes out, a small model decides how long it should be, and only one version is sent.",
-        "detail": "Personal AI should answer like a secretary, not a report. The plugin picks short, medium or long from the question itself, and if anything fails it sends the original text unchanged.",
+        "detail": "Before a reply goes out, a small model decides how long it should be, and only one version is sent. Personal AI should answer like a secretary, not a report. The plugin picks short, medium or long from the question itself, and if anything fails it sends the original text unchanged.",
         "link": "https://github.com/PeberWang/brevity-router"
       },
       {
         "name": "Cortex",
         "local_name": "",
         "status": "Memory · in development",
-        "summary": "A minimal, proactive, local memory system for a personal AI.",
-        "detail": "Sits under Docket and DayPlan: they give it facts, and it gives them understanding."
+        "detail": "A minimal, proactive, local memory system for a personal AI. Sits under Docket and DayPlan: they give it facts, and it gives them understanding."
       },
       {
         "name": "Docket",
         "local_name": "",
         "status": "Project library · in use",
-        "summary": "The link between a personal AI and coding agents, so one person can get more done.",
-        "detail": "Agents file structured requests; I review them in one panel, and each decision goes back as an instruction.",
+        "detail": "The link between a personal AI and coding agents, so one person can get more done. Agents file structured requests; I review them in one panel, and each decision goes back as an instruction.",
         "link": "https://github.com/PeberWang/docket"
       },
       {
         "name": "DayPlan",
         "local_name": "",
         "status": "Planning library · in use",
-        "summary": "Time management with a personal AI.",
-        "detail": "Logs each day's plan and what got done, with a time ledger of where the hours went.",
+        "detail": "Time management with a personal AI. Logs each day's plan and what got done, with a time ledger of where the hours went.",
         "link": "https://github.com/PeberWang/dayplan"
       }
     ]

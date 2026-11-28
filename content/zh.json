@@ -59,38 +59,33 @@
         "name": "Triad",
         "local_name": "",
         "status": "界面 · 桌面端与移动端 · 开发中",
-        "summary": "人和 Personal AI 的日常接口，桌面和手机上都能用。",
-        "detail": "我自己维护的 OpenClaw 客户端，让同一组会话不只活在终端里，换台设备也接得上。"
+        "detail": "人和 Personal AI 的日常接口，桌面和手机上都能用。 我自己维护的 OpenClaw 客户端，让同一组会话不只活在终端里，换台设备也接得上。"
       },
       {
         "name": "Tact",
         "local_name": "",
         "status": "OpenClaw 插件 · 已开源",
-        "summary": "回复发出之前，先由一个小模型判断该多长，只发一个版本。",
-        "detail": "personal AI 该像秘书回话，不该每次都交一份报告。插件按提问判断短、中、长，任何一步失败都原样放行。",
+        "detail": "回复发出之前，先由一个小模型判断该多长，只发一个版本。 personal AI 该像秘书回话，不该每次都交一份报告。插件按提问判断短、中、长，任何一步失败都原样放行。",
         "link": "https://github.com/PeberWang/brevity-router"
       },
       {
         "name": "Cortex",
         "local_name": "",
         "status": "记忆 · 开发中",
-        "summary": "最小化、有主动性、本地的 Personal AI 记忆系统。",
-        "detail": "垫在案头和日规划之下：两个库给它事实，它给两个库理解。"
+        "detail": "最小化、有主动性、本地的 Personal AI 记忆系统。 垫在案头和日规划之下：两个库给它事实，它给两个库理解。"
       },
       {
         "name": "Docket",
         "local_name": "",
         "status": "项目库 · 在用",
-        "summary": "衔接 Personal AI 与 Coding Agent 的媒介，放大一个人的生产力。",
-        "detail": "agent 提交格式化的请示件，我在一个面板里集中批阅，批示再作为指令回到 agent。",
+        "detail": "衔接 Personal AI 与 Coding Agent 的媒介，放大一个人的生产力。 agent 提交格式化的请示件，我在一个面板里集中批阅，批示再作为指令回到 agent。",
         "link": "https://github.com/PeberWang/docket"
       },
       {
         "name": "DayPlan",
         "local_name": "",
         "status": "个人规划库 · 在用",
-        "summary": "个人 AI 时间管理工具。",
-        "detail": "逐日记下计划与完成情况，并附一本时间账，记清时间去了哪里。",
+        "detail": "个人 AI 时间管理工具。 逐日记下计划与完成情况，并附一本时间账，记清时间去了哪里。",
         "link": "https://github.com/PeberWang/dayplan"
       }
     ]
