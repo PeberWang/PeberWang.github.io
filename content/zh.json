@@ -54,6 +54,8 @@
   "projects": {
     "subtitle": "我在做的东西",
     "intro": "一套为 AI 原生时代的生活与工作流而做的个人系统，分四块、有层次：Triad 是最外层的界面，记忆内核在最底层，案头和日规划是记忆内核落到具体项目、具体日子上的两个库。",
+    "umbrella": "五个项目的总入口与索引：2.5 范式仓库。",
+    "umbrella_link": "https://github.com/PeberWang/two-point-five",
     "cards": [
       {
         "name": "Triad",
@@ -72,7 +74,8 @@
         "name": "Cortex",
         "local_name": "",
         "status": "记忆 · 开发中",
-        "detail": "最小化、有主动性、本地的 Personal AI 记忆系统。 垫在案头和日规划之下：两个库给它事实，它给两个库理解。"
+        "detail": "最小化、有主动性、本地的 Personal AI 记忆系统。 垫在案头和日规划之下：两个库给它事实，它给两个库理解。",
+        "link": "https://github.com/PeberWang/cortex"
       },
       {
         "name": "Docket",

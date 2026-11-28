@@ -54,6 +54,8 @@
   "projects": {
     "subtitle": "The 2.5 paradigm",
     "intro": "A personal system for living and working in an AI-native way. It has four parts in layers: Triad is the interface on the outside, Cortex is the memory underneath, and Docket and DayPlan are where that memory meets actual projects and actual days.",
+    "umbrella": "All five projects are indexed in one place: the 2.5 Paradigm repository.",
+    "umbrella_link": "https://github.com/PeberWang/two-point-five",
     "cards": [
       {
         "name": "Triad",
@@ -72,7 +74,8 @@
         "name": "Cortex",
         "local_name": "",
         "status": "Memory · in development",
-        "detail": "A minimal, proactive, local memory system for a personal AI. Sits under Docket and DayPlan: they give it facts, and it gives them understanding."
+        "detail": "A minimal, proactive, local memory system for a personal AI. Sits under Docket and DayPlan: they give it facts, and it gives them understanding.",
+        "link": "https://github.com/PeberWang/cortex"
       },
       {
         "name": "Docket",
